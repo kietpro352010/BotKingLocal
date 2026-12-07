@@ -1,0 +1,402 @@
+    <div id="homePage" style="padding:16px 20px;max-width:1460px;margin:0 auto;width:100%;box-sizing:border-box;">
+      <div id="fleetActionBanner" class="action-feedback-banner hidden" role="status" aria-live="polite"></div>
+      <div id="fleetAttentionBar" class="fleet-attention-bar hidden" role="region" aria-label="Bot cần chú ý"></div>
+
+      <section class="kpi-row" aria-label="Tổng quan trạng thái đội bot">
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng số Bot</div>
+          <div id="kpiTotal" class="kpi-val">0</div>
+          <div class="kpi-sub">Không giới hạn trên máy cá nhân</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Đang AFK / Trong Game</div>
+          <div id="kpiOnline" class="kpi-val" style="color:var(--green);">0</div>
+          <div class="kpi-sub">Hoạt động ổn định</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Đang kết nối / Đăng nhập</div>
+          <div id="kpiConnecting" class="kpi-val" style="color:var(--yellow);">0</div>
+          <div class="kpi-sub">Đang vào máy chủ Minecraft</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Đang tắt / Mất kết nối</div>
+          <div id="kpiOffline" class="kpi-val" style="color:var(--red);">0</div>
+          <div class="kpi-sub">Sẵn sàng bật hoặc reconnect</div>
+        </div>
+      </section>
+
+      <div class="fleet-resource-bar">
+        <div class="fleet-res-chip">⚡ Eco Mode: <strong id="fleetEcoCount">0</strong> / <span id="fleetEcoTotal">0</span></div>
+        <div class="fleet-res-chip">🧠 RAM Hệ thống: <strong id="fleetTotalRam">--</strong></div>
+        <div class="fleet-res-chip">📦 TB / Bot: <strong id="fleetAvgRam">--</strong></div>
+        <div class="fleet-res-chip">⚙ CPU Host: <strong id="fleetCpuSaved">--</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <input id="searchInput" style="flex:1 1 220px;min-width:180px;" oninput="filterBots()" placeholder="Tìm Bot (#01, tên, nick MC, tag, server, IP Proxy...)">
+        <select id="sortBotsSelect" onchange="changeBotSort(this.value)" title="Sắp xếp bot" style="width:auto;min-width:140px;">
+          <option value="default">Thứ tự mặc định</option>
+          <option value="status">Trạng thái (Online trước)</option>
+          <option value="uptime">Uptime cao nhất</option>
+          <option value="totem">Nhiều Totem nhất</option>
+          <option value="name">Tên A → Z</option>
+        </select>
+        <button type="button" class="small primary" onclick="openAddBotModal()">＋ Thêm / Nhập Bot</button>
+        <button type="button" id="allStartButton" class="small primary" onclick="runAllAction('start')">▶ Bật tất cả</button>
+        <button type="button" id="allStopButton" class="small danger" onclick="runAllAction('stop')">■ Dừng tất cả</button>
+        <button type="button" id="allRestartButton" class="small" onclick="runAllAction('restart')">⟳ Khởi động lại hết</button>
+        <button type="button" class="small warning-btn" onclick="reconnectOfflineBots()">⚡ Reconnect lỗi</button>
+      </div>
+      <div class="toolbar toolbar-secondary">
+        <button type="button" id="autoResumeBotsBtn" class="small active" onclick="toggleAutoResumeOnStartup()" aria-pressed="true" title="Tự động bật lại các bot đang treo trước khi tắt ứng dụng">🔄 Tự chạy lại: BẬT</button>
+        <button type="button" id="soundAlertBtn" class="small sound-btn" onclick="toggleSoundAlert()" aria-pressed="false">Cảnh báo âm: TẮT</button>
+        <button type="button" class="small" onclick="manualRefreshNow()" title="Làm mới ngay">↻ Làm mới</button>
+        <button type="button" class="small" onclick="openBatchSettingsModal()">⚙ Đồng bộ Cài đặt</button>
+        <button type="button" class="small" onclick="openAdminModal()">👤 Đổi nhiều Nick</button>
+        <button type="button" class="small" onclick="openLocalDataFolder()" title="Mở thư mục lưu dữ liệu data/ trên máy tính">📂 Mở thư mục Data</button>
+        <button type="button" class="small" onclick="triggerImportLocalBackup()">📥 Nhập JSON</button>
+        <button type="button" class="small" onclick="downloadLocalFullSnapshot()">📤 Xuất JSON</button>
+        <button type="button" class="small danger" onclick="openResetAllWorkersModal()" style="margin-left:auto;">🧹 Reset hết</button>
+      </div>
+
+      <div class="tabs-bar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="status-tabs" role="tablist" aria-label="Lọc trạng thái bot">
+          <button type="button" id="tabAll" class="tab-btn active" onclick="setStatusFilter('all')">Tất cả <span id="countAll" class="tab-count">0</span></button>
+          <button type="button" id="tabOnline" class="tab-btn" onclick="setStatusFilter('online')">Online / AFK <span id="countOnline" class="tab-count">0</span></button>
+          <button type="button" id="tabConnecting" class="tab-btn" onclick="setStatusFilter('connecting')">Đang vào <span id="countConnecting" class="tab-count">0</span></button>
+          <button type="button" id="tabOffline" class="tab-btn" onclick="setStatusFilter('offline')">Đang tắt / Lỗi <span id="countOffline" class="tab-count">0</span></button>
+        </div>
+        <div id="tagPillsContainer" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
+      </div>
+
+      <div id="botGrid" class="grid"></div>
+    </div>
+
+    <div id="detailPage" class="hidden" style="padding:16px 20px;max-width:1460px;margin:0 auto;width:100%;box-sizing:border-box;">
+      <div class="detail-topbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="small" onclick="goHome()">← Danh sách Bot</button>
+          <h2 id="detailTitle" style="margin:0;font-size:19px;font-weight:800;">Bot</h2>
+          <span id="detailPlatformPill" class="chip-pill">LOCAL</span>
+          <span id="detailBotId" class="chip-pill" style="font-family:var(--font-mono);">bot-1</span>
+          <div id="detailSyncStatusPill" class="live-sync-pill">
+            <span id="detailSyncStatusDot" class="pulse-status-dot green" aria-hidden="true"></span>
+            <span id="detailSyncStatusText">Trực tiếp</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="small" onclick="manualRefreshNow()" title="Làm mới thông số bot ngay">↻ Làm mới</button>
+          <button type="button" id="detailStartButton" class="small primary" onclick="detailAction('start')">▶ Bật Bot</button>
+          <button type="button" id="detailStopButton" class="small danger" onclick="detailAction('stop')">■ Dừng Bot</button>
+          <button type="button" id="detailRestartButton" class="small" onclick="detailAction('restart')">⟳ Khởi động lại</button>
+          <button type="button" class="small warning-btn" onclick="detailAction('respawn')" title="Hồi sinh bot nếu đang ở màn hình chết">♻ Hồi sinh</button>
+          <button type="button" class="small" onclick="renameDetailBotAlias()">✏️ Đổi tên / Tag</button>
+          <button type="button" class="small" onclick="openResetWorkerModal()">🧹 Xóa dữ liệu Bot</button>
+          <button type="button" class="small danger" onclick="deleteSelectedDetailBot()">🗑 Xóa Bot</button>
+        </div>
+      </div>
+
+      <div id="detailActionBanner" class="action-feedback-banner hidden" role="status" aria-live="polite"></div>
+
+      <div class="detail-hero panel" style="padding:14px 16px;margin-bottom:14px;">
+        <div id="detailStatus" style="font-size:15px;font-weight:700;margin-bottom:10px;">-</div>
+        <div id="detailLifecycleStepper" class="lifecycle-stepper"></div>
+        <div id="detailStatusExplain" class="detail-status-explain" style="margin-top:10px;"></div>
+
+        <div class="detail-telemetry-grid" style="margin-top:12px;">
+          <div class="telemetry-cell copyable" onclick="copyToClipboard(document.getElementById('detailUsername')?.innerText, 'Tên nhân vật', this)" title="Bấm để sao chép Username"><span>Tài khoản MC (chép)</span><strong id="detailUsername">-</strong></div>
+          <div class="telemetry-cell copyable" onclick="copyToClipboard(document.getElementById('detailServer')?.innerText, 'Server MC', this)" title="Bấm để sao chép Server"><span>Server MC (chép)</span><strong id="detailServer">kingmc.vn</strong></div>
+          <div class="telemetry-cell copyable" onclick="copyToClipboard(document.getElementById('detailIp')?.innerText, 'IP/Proxy', this)" title="Bấm để sao chép IP kết nối"><span>IP Kết nối / Proxy (chép)</span><strong id="detailIp">-</strong></div>
+          <div class="telemetry-cell"><span>Ping</span><strong id="detailPing">--</strong></div>
+          <div class="telemetry-cell"><span>TPS Server</span><strong id="detailTps">--</strong></div>
+          <div class="telemetry-cell copyable" onclick="copyToClipboard(document.getElementById('detailPosition')?.innerText, 'Tọa độ XYZ', this)" title="Bấm để sao chép tọa độ"><span>Vị trí (XYZ) (chép)</span><strong id="detailPosition">--</strong></div>
+          <div class="telemetry-cell"><span>Thế giới</span><strong id="detailDimension">--</strong></div>
+          <div class="telemetry-cell"><span>Thời gian treo</span><strong id="detailUptime">--</strong></div>
+          <div class="telemetry-cell"><span>Reconnect</span><strong id="detailReconnects">0 lần</strong></div>
+          <div class="telemetry-cell"><span>RAM Tiến trình</span><strong id="detailRam">--</strong></div>
+          <div class="telemetry-cell"><span>RAM Máy</span><strong id="detailHostRam">--</strong></div>
+          <div class="telemetry-cell"><span>CPU / Mạng</span><strong id="detailHostCpu">--</strong> <small id="detailHostNet" style="color:var(--text-muted);display:block;font-size:10.5px;">--</small></div>
+          <div class="telemetry-cell"><span>Cập nhật</span><strong id="detailLastSeen">--</strong></div>
+        </div>
+      </div>
+
+      <div class="detail-layout">
+        <div class="detail-col">
+          <div id="detailAccountPanel" class="panel" style="padding:14px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h3 style="margin:0;font-size:14.5px;">🔑 Tài khoản Minecraft</h3>
+              <span id="detailAccountSyncBadge" class="panel-sync-badge is-saved">✓ Đã lưu</span>
+            </div>
+            <div class="form-row">
+              <label for="detailUsernameInput">Tên nhân vật (Username)</label>
+              <input id="detailUsernameInput" autocomplete="off" placeholder="Ví dụ: SteveAFK01">
+            </div>
+            <div class="form-row">
+              <label for="detailPasswordInput">Mật khẩu (/login trong game)</label>
+              <div style="display:flex;gap:6px;">
+                <input id="detailPasswordInput" type="password" autocomplete="off" placeholder="Nhập mật khẩu ingame...">
+                <button type="button" class="small" onclick="togglePasswordVisibility('detailPasswordInput', this)">Hiện</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="small" onclick="saveDetailAccount(false)">💾 Lưu tài khoản</button>
+              <button type="button" class="small primary" onclick="saveDetailAccount(true)">⚡ Lưu &amp; Chạy lại ngay</button>
+            </div>
+          </div>
+
+          <div id="detailProxyPanel" class="panel" style="padding:14px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <h3 style="margin:0;font-size:14.5px;">🌐 Proxy SOCKS5 riêng cho Bot</h3>
+                <span id="detailProxyBadge" class="chip-pill">TẮT</span>
+              </div>
+              <button type="button" class="small" onclick="navigateTo('proxies')">Mở Kho Proxy</button>
+            </div>
+            <div id="botProxyPanel">
+              <label class="check-row" style="margin-bottom:10px;">
+                <input id="detailProxyEnabled" type="checkbox">
+                <span>Bật định tuyến kết nối Minecraft qua Proxy SOCKS5</span>
+              </label>
+              <div class="form-row">
+                <label for="detailProxyQuickPaste">Dán nhanh Proxy</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="detailProxyQuickPaste" autocomplete="off" placeholder="ip:port:user:pass hoặc socks5://127.0.0.1:7890">
+                  <button type="button" class="small" onclick="applyDetailProxyQuickPaste()">Điền nhanh</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+                <div class="form-row">
+                  <label for="detailProxyHost">Host / IP</label>
+                  <input id="detailProxyHost" autocomplete="off" placeholder="127.0.0.1 hoặc IP proxy">
+                </div>
+                <div class="form-row">
+                  <label for="detailProxyPort">Port</label>
+                  <input id="detailProxyPort" type="number" min="1" max="65535" placeholder="1080">
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="form-row">
+                  <label for="detailProxyUsername">User (nếu có)</label>
+                  <input id="detailProxyUsername" autocomplete="off">
+                </div>
+                <div class="form-row">
+                  <label for="detailProxyPassword">Pass (nếu có)</label>
+                  <div style="display:flex;gap:6px;">
+                    <input id="detailProxyPassword" type="password" autocomplete="off" placeholder="Mật khẩu proxy...">
+                    <button type="button" class="small" onclick="togglePasswordVisibility('detailProxyPassword', this)">Hiện</button>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="small primary" onclick="saveDetailProxy()">💾 Lưu &amp; Áp dụng Proxy</button>
+                <button type="button" id="detailProxyTestBtn" class="small" onclick="testDetailProxy()">🧪 Kiểm tra kết nối</button>
+                <button type="button" class="small danger" onclick="clearDetailProxy()" style="margin-left:auto;">Gỡ Proxy</button>
+              </div>
+              <div id="detailProxyTestResult" class="note" style="margin-top:8px;">Proxy chỉ định tuyến kết nối tới máy chủ Minecraft (hỗ trợ cả 127.0.0.1 / LAN / 4G Box).</div>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:14px 16px;margin-bottom:14px;">
+            <h3 style="margin:0 0 10px 0;font-size:14.5px;">💬 Chat &amp; Gửi Lệnh Nhanh</h3>
+            <form id="detailChatForm" onsubmit="sendDetailChat(event)" style="display:flex;gap:8px;margin-bottom:10px;">
+              <input id="detailChatInput" autocomplete="off" placeholder="Nhập chat hoặc /lệnh (↑↓ xem lại lịch sử)..." style="flex:1;">
+              <button type="submit" class="small primary">Gửi</button>
+            </form>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+              <button type="button" id="btnQuickEnterServer" class="small primary" onclick="quickEnterServer()">Vào Server (Slot 24)</button>
+              <button type="button" class="small" onclick="sendPresetChat('/menu')">/menu</button>
+              <button type="button" class="small" onclick="quickAuthCommand('/dn')">/dn [MK]</button>
+              <button type="button" class="small" onclick="quickAuthCommand('/login')">/login [MK]</button>
+              <button type="button" class="small" onclick="quickAntiAfkPulse()" title="Xoay đầu nhẹ chống kick AFK">👋 Xoay / Vung tay</button>
+              <button type="button" class="small" onclick="sendPresetChat('/spawn')">/spawn</button>
+              <button type="button" class="small" onclick="sendPresetChat('/is')">/is</button>
+              <button type="button" class="small" onclick="sendPresetChat('/bal')">/bal</button>
+              <button type="button" class="small" onclick="sendPresetChat('/team chat')">/team chat</button>
+              <button type="button" class="small" onclick="sendPresetChat('/hub')">/hub</button>
+              <button type="button" class="small" onclick="quickDetailCommand('/pay')">/pay</button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 6px;flex-wrap:wrap;">
+              <strong style="font-size:12.5px;">Chat Log (<span id="detailChatCount">0</span>)</strong>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input id="detailChatFilterInput" oninput="onDetailChatSearchInput(this.value)" placeholder="Lọc chat..." style="width:130px;padding:4px 8px;font-size:11.5px;">
+                <button type="button" id="detailChatScrollBtn" class="small hidden" onclick="resumeLogAutoScroll('chat')">↓ Cuối</button>
+                <button type="button" class="small danger" onclick="clearDetailChat()">Xóa</button>
+              </div>
+            </div>
+            <div class="log-filter-bar">
+              <div class="log-filter-chips">
+                <button type="button" class="log-filter-chip active" data-chat-filter="all" aria-pressed="true" onclick="setDetailChatFilter('all', null)">Tất cả</button>
+                <button type="button" class="log-filter-chip" data-chat-filter="player" aria-pressed="false" onclick="setDetailChatFilter('player', null)">Người chơi</button>
+                <button type="button" class="log-filter-chip" data-chat-filter="outgoing" aria-pressed="false" onclick="setDetailChatFilter('outgoing', null)">Lệnh Bot</button>
+                <button type="button" class="log-filter-chip" data-chat-filter="server" aria-pressed="false" onclick="setDetailChatFilter('server', null)">Hệ thống</button>
+              </div>
+            </div>
+            <div id="detailChatLogs" class="log-box" style="height:200px;"></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 6px;flex-wrap:wrap;">
+              <strong style="font-size:12.5px;">Event Log (<span id="detailEventCount">0</span>)</strong>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input id="detailEventFilterInput" oninput="onDetailEventSearchInput(this.value)" placeholder="Lọc sự kiện..." style="width:130px;padding:4px 8px;font-size:11.5px;">
+                <button type="button" class="small" onclick="exportBotLogs(event, selectedBotId)" title="Tải toàn bộ Event &amp; Chat log thành tệp .txt">📥 Tải Log</button>
+                <button type="button" id="detailEventScrollBtn" class="small hidden" onclick="resumeLogAutoScroll('event')">↓ Cuối</button>
+                <button type="button" class="small danger" onclick="clearDetailLogs()">Xóa</button>
+              </div>
+            </div>
+            <div class="log-filter-bar">
+              <div class="log-filter-chips">
+                <button type="button" class="log-filter-chip active" data-event-filter="all" aria-pressed="true" onclick="setDetailEventFilter('all', null)">Tất cả</button>
+                <button type="button" class="log-filter-chip" data-event-filter="error" aria-pressed="false" onclick="setDetailEventFilter('error', null)">Lỗi &amp; Kick</button>
+                <button type="button" class="log-filter-chip" data-event-filter="flow" aria-pressed="false" onclick="setDetailEventFilter('flow', null)">Vào game &amp; Menu</button>
+              </div>
+            </div>
+            <div id="detailEventLogs" class="log-box" style="height:190px;"></div>
+
+            <div style="margin-top:12px;">
+              <strong style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:6px;">Lịch sử trạng thái &amp; Vị trí phiên hiện tại</strong>
+              <div id="detailPositionHistory"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-col">
+          <div id="detailInventoryPanel" class="panel" style="padding:14px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0;font-size:14.5px;">🎒 Túi Đồ &amp; Sinh Tồn (36 Ô + Giáp)</h3>
+                <div id="detailInventoryRevision" style="font-size:11px;color:var(--text-muted);margin-top:2px;">Đồng bộ túi đồ #0</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="small warning-btn" onclick="quickEquipTotem()">🛡️ Lắp Totem tay phụ</button>
+                <span id="detailInventoryCapacity" class="capacity-badge">0/36 ô (0%)</span>
+              </div>
+            </div>
+
+            <div class="vitals-grid">
+              <div class="vital-box">
+                <div class="vital-row"><span>❤ Máu</span><strong id="detailHealth">-- / 20</strong></div>
+                <div class="vital-track"><div id="detailHealthBar" class="vital-fill health" style="width:0%"></div></div>
+              </div>
+              <div class="vital-box">
+                <div class="vital-row"><span>🍖 Độ no</span><strong id="detailFood">-- / 20</strong></div>
+                <div class="vital-track"><div id="detailFoodBar" class="vital-fill food" style="width:0%"></div></div>
+              </div>
+            </div>
+
+            <div class="inv-quick-stats">
+              <span>🛡 Totem: <strong id="detailTotem">0</strong></span>
+              <span>🍎 Táo vàng: <strong id="detailGolden">0</strong></span>
+              <span>🥖 Thức ăn: <strong id="detailFoodCount">0</strong></span>
+              <span>✋ Tay trái: <strong id="detailOffhand">-</strong></span>
+            </div>
+
+            <div class="equip-row">
+              <div id="equipHeadBox" class="equip-slot equipment-slot" draggable="true" ondragstart="startEquipmentDrag(event,'head')" ondragover="allowDrop(event)" ondragleave="clearDragOver(event)" ondrop="dropEquip(event,'head')" onclick="handleDetailEquipmentClick('head')" ondblclick="unequipDetail('head')" title="Mũ (nhấp đúp để tháo)"><small>Mũ</small><div id="equipHead" class="equip-val"><span class="equip-text">-</span></div></div>
+              <div id="equipTorsoBox" class="equip-slot equipment-slot" draggable="true" ondragstart="startEquipmentDrag(event,'torso')" ondragover="allowDrop(event)" ondragleave="clearDragOver(event)" ondrop="dropEquip(event,'torso')" onclick="handleDetailEquipmentClick('torso')" ondblclick="unequipDetail('torso')" title="Áo giáp (nhấp đúp để tháo)"><small>Áo</small><div id="equipTorso" class="equip-val"><span class="equip-text">-</span></div></div>
+              <div id="equipLegsBox" class="equip-slot equipment-slot" draggable="true" ondragstart="startEquipmentDrag(event,'legs')" ondragover="allowDrop(event)" ondragleave="clearDragOver(event)" ondrop="dropEquip(event,'legs')" onclick="handleDetailEquipmentClick('legs')" ondblclick="unequipDetail('legs')" title="Quần (nhấp đúp để tháo)"><small>Quần</small><div id="equipLegs" class="equip-val"><span class="equip-text">-</span></div></div>
+              <div id="equipFeetBox" class="equip-slot equipment-slot" draggable="true" ondragstart="startEquipmentDrag(event,'feet')" ondragover="allowDrop(event)" ondragleave="clearDragOver(event)" ondrop="dropEquip(event,'feet')" onclick="handleDetailEquipmentClick('feet')" ondblclick="unequipDetail('feet')" title="Giày (nhấp đúp để tháo)"><small>Giày</small><div id="equipFeet" class="equip-val"><span class="equip-text">-</span></div></div>
+              <div id="equipOffhandBox" class="equip-slot equipment-slot" draggable="true" ondragstart="startEquipmentDrag(event,'off-hand')" ondragover="allowDrop(event)" ondragleave="clearDragOver(event)" ondrop="dropEquip(event,'off-hand')" onclick="handleDetailEquipmentClick('off-hand')" ondblclick="unequipDetail('off-hand')" title="Tay trái (nhấp đúp để tháo)"><small>Offhand</small><div id="equipOffhand" class="equip-val"><span class="equip-text">-</span></div></div>
+              <div id="detailDropZone" class="equip-slot equipment-slot drop-zone" ondragover="allowDrop(event)" ondragleave="clearDragOver(event)" ondrop="dropDetailItemToWorld(event)" onclick="handleDetailDropZoneClick()" title="Kéo item hoặc bấm để vứt"><small>Vứt đồ</small><div class="equip-val">🗑 Drop</div></div>
+            </div>
+
+            <div id="detailInventoryInteractHint" class="note" style="margin:8px 0;font-size:11.5px;">Kéo thả hoặc chạm vào 1 ô để chọn, sau đó chạm ô đích để di chuyển / trang bị.</div>
+            <div id="detailInventory" class="inventory-grid mc-inv-grid"></div>
+            <div style="font-size:11px;color:var(--text-muted);margin:8px 0 4px;">Thanh Hotbar (Phím 1–9)</div>
+            <div id="detailHotbar" class="inventory-grid mc-hotbar-grid"></div>
+          </div>
+
+          <div id="detailRemoteGuiCard" class="panel" style="padding:14px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3 style="margin:0;font-size:14.5px;">🪟 Cửa Sổ GUI Server (/menu)</h3>
+                <span id="detailRemoteGuiBadge" class="chip-pill">Chưa mở</span>
+              </div>
+              <button type="button" id="detailRemoteGuiCloseBtn" class="small danger hidden" onclick="closeDetailGuiWindow()">Đóng GUI</button>
+            </div>
+            <div id="detailRemoteGuiPlaceholder" class="note">Bot hiện chưa mở menu rương/GUI nào. Dùng chat <code>/menu</code> hoặc khi bot chọn cụm sẽ hiện tại đây.</div>
+            <div id="detailRemoteGuiContent" class="hidden">
+              <div id="detailRemoteGuiTitle" style="font-weight:700;margin-bottom:8px;font-size:12.5px;">Menu</div>
+              <div id="detailRemoteGuiSlots" class="inventory-grid mc-inv-grid"></div>
+            </div>
+          </div>
+
+          <div id="detailSettingsPanel" class="panel" style="padding:14px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h3 style="margin:0;font-size:14.5px;">⚙ Cấu Hình Tự Động &amp; Server</h3>
+              <span id="detailSettingsSyncBadge" class="panel-sync-badge is-saved">✓ Đã đồng bộ</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <label class="check-row"><input id="detailSettingEcoMode" type="checkbox" checked><span>Eco Mode (Tiết kiệm RAM/CPU)</span></label>
+              <label class="check-row"><input id="detailSettingAutoTotem" type="checkbox" checked><span>Auto-Totem (Tự cầm Totem)</span></label>
+              <label class="check-row"><input id="detailSettingAntiHungry" type="checkbox" checked><span>Auto-Eat (Tự ăn khi đói)</span></label>
+              <label class="check-row"><input id="detailSettingAutoReconnect" type="checkbox" checked><span>Auto-Reconnect (Vô hạn)</span></label>
+              <label class="check-row"><input id="detailSettingAntiAfkKick" type="checkbox" checked><span>Anti-AFK (Chống kick AFK)</span></label>
+              <label class="check-row"><input id="detailSettingMaintenancePause" type="checkbox" checked><span>Nghỉ bảo trì KingMC (04:30–05:30)</span></label>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px;">
+              <div class="form-row">
+                <label for="detailServerHostInput">Server Minecraft (mặc định: kingmc.vn)</label>
+                <input id="detailServerHostInput" autocomplete="off" placeholder="kingmc.vn hoặc ip:port">
+              </div>
+              <div class="form-row">
+                <label for="detailMcVersionInput">Phiên bản MC</label>
+                <input id="detailMcVersionInput" autocomplete="off" placeholder="1.20.1 (hoặc 1.20.4 / auto)">
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <div class="form-row">
+                <label for="detailSettingJoinSlot">Ô Menu vào Cụm (Slot 0–53, mặc định: 24)</label>
+                <input id="detailSettingJoinSlot" type="number" min="0" max="53" value="24" placeholder="24">
+              </div>
+              <div class="form-row">
+                <label for="detailSettingJoinCommand">Lệnh vào Cụm tùy chọn</label>
+                <input id="detailSettingJoinCommand" autocomplete="off" placeholder="Để trống = La bàn / /menu">
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:8px;">
+              <label for="detailSpawnCommands">Spawn Commands (mỗi dòng 1 lệnh tự chạy khi vừa vào game)</label>
+              <textarea id="detailSpawnCommands" rows="3" oninput="markDetailSettingsDirty()" placeholder="/is warp farm&#10;/fly"></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+              <button type="button" id="saveDetailSettingsButton" class="small primary" onclick="saveDetailSettings()">💾 Lưu Cài Đặt Bot</button>
+            </div>
+          </div>
+
+          <div id="detailAutoChatPanel" class="panel" style="padding:14px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <h3 style="margin:0;font-size:14.5px;">📣 Lịch Auto Chat</h3>
+                <span id="detailAutoChatSyncBadge" class="panel-sync-badge is-saved">✓ Đã đồng bộ</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="small" onclick="addDetailAutoChatSchedule()">＋ Thêm</button>
+                <button type="button" class="small primary" onclick="saveDetailAutoChat()">💾 Lưu</button>
+              </div>
+            </div>
+            <div id="detailAutoChatSchedules"></div>
+          </div>
+
+          <div id="detailBotSchedulePanel" class="panel" style="padding:14px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <h3 style="margin:0;font-size:14.5px;">⏰ Hẹn Giờ Bật / Tắt / Chạy Lệnh</h3>
+                <span id="detailBotScheduleSyncBadge" class="panel-sync-badge is-saved">✓ Đã đồng bộ</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="small" onclick="addDetailBotSchedule()">＋ Thêm dòng</button>
+                <button type="button" class="small primary" onclick="saveDetailBotSchedules()">💾 Lưu Lịch</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+              <label class="check-row" style="margin:0;"><input id="detailBotScheduleEnabled" type="checkbox" checked><span>Kích hoạt lịch</span></label>
+              <select id="detailBotScheduleMode" onchange="detailBotScheduleModeChanged(this)" style="width:auto;">
+                <option value="fixed">Theo giờ cố định hằng ngày (GMT+7)</option>
+                <option value="cycle">Theo chu kỳ lặp lại (phút)</option>
+              </select>
+            </div>
+            <div id="detailBotScheduleModeNote" class="note" style="margin-bottom:10px;font-size:11.5px;"></div>
+            <div id="detailBotSchedules"></div>
+          </div>
+        </div>
+      </div>
+    </div>

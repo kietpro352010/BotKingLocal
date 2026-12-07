@@ -1,0 +1,146 @@
+<div id="commandPaletteModal" class="modal cmd-palette-modal hidden" role="dialog" aria-modal="true" aria-labelledby="commandPaletteTitle">
+  <div id="commandPaletteDialogCard" class="cmd-palette-card">
+    <h3 id="commandPaletteTitle" class="sr-only">Tìm nhanh Bot và Lệnh điều khiển</h3>
+    <div class="cmd-palette-search-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="commandPaletteInput" class="cmd-palette-input" type="text" autocomplete="off" placeholder="Nhập ID bot (#01), tên nick MC, lệnh điều khiển..." oninput="onCommandPaletteInput(this.value)" role="combobox" aria-expanded="true" aria-controls="commandPaletteList" aria-autocomplete="list">
+      <span id="commandPaletteCount" class="cmd-palette-count">0 mục</span>
+      <button type="button" class="small" onclick="closeCommandPalette()" style="padding:4px 8px;">ESC</button>
+    </div>
+    <div id="commandPaletteList" class="cmd-palette-list" role="listbox" aria-label="Kết quả tìm kiếm"></div>
+    <div class="cmd-palette-footer">
+      <span>↑↓ Di chuyển</span>
+      <span>Enter Chọn</span>
+      <span>Ctrl+K hoặc / Mở nhanh</span>
+    </div>
+  </div>
+</div>
+
+<div id="resetWorkerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resetWorkerModalTitle">
+  <div class="modal-card" style="width:min(480px,95vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="resetWorkerModalTitle" style="margin:0;color:var(--yellow);">🧹 Xóa Dữ Liệu Bot Đang Chọn</h3>
+      <button type="button" class="small" onclick="closeResetWorkerModal()" aria-label="Đóng">✕</button>
+    </div>
+    <p id="resetWorkerModalDesc" style="font-size:13px;color:var(--text-secondary);line-height:1.55;margin:0 0 12px;">
+      Thao tác này sẽ dừng Bot ngay lập tức, xóa tài khoản Minecraft (username/mật khẩu), xóa proxy gắn riêng, xóa spawn commands, lịch tự động và toàn bộ nhật ký. Thẻ Bot vẫn được giữ lại để bạn cài nick mới.
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" onclick="closeResetWorkerModal()">Hủy</button>
+      <button type="button" id="resetWorkerConfirmBtn" class="warning-btn" onclick="confirmResetWorkerDataOnly()">Xác nhận Xóa sạch Dữ liệu</button>
+    </div>
+  </div>
+</div>
+
+<div id="resetAllWorkersModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resetAllModalTitle">
+  <div class="modal-card" style="width:min(500px,95vw);border-color:rgba(239,68,68,0.45);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="resetAllModalTitle" style="margin:0;color:var(--red);">⚠️ Reset Dữ Liệu Toàn Bộ Bot</h3>
+      <button type="button" class="small" onclick="closeResetAllWorkersModal()" aria-label="Đóng">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.55;margin:0 0 12px;">
+      Hệ thống sẽ dừng và xóa toàn bộ tài khoản Minecraft, proxy gán riêng, lịch hẹn và nhật ký của <strong>TẤT CẢ</strong> bot hiện tại. Bạn nên tạo Snapshot Backup trước khi thực hiện.
+    </p>
+    <div class="form-row">
+      <label for="resetAllConfirmInput">Nhập chính xác <code>RESET ALL</code> để xác nhận</label>
+      <input id="resetAllConfirmInput" autocomplete="off" oninput="onResetAllConfirmInput(this.value)" placeholder="RESET ALL">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" onclick="closeResetAllWorkersModal()">Hủy</button>
+      <button type="button" id="resetAllConfirmBtn" class="danger" disabled onclick="executeResetAllWorkers()">Reset Toàn Bộ</button>
+    </div>
+  </div>
+</div>
+
+<div id="proxyAssignBotsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="proxyAssignModalTitle">
+  <div class="modal-card" style="width:min(680px,96vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="proxyAssignModalTitle" style="margin:0;">🎯 Gán Proxy cho nhiều Bot (theo ID)</h3>
+      <button type="button" class="small" onclick="closeProxyAssignModal()" aria-label="Đóng">✕</button>
+    </div>
+    <div id="proxyAssignProxySummary" style="font-family:var(--font-mono);font-size:12.5px;color:var(--accent-text);background:var(--accent-soft);padding:8px 12px;border-radius:8px;margin-bottom:12px;">-</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+      <input id="proxyBotSearchInput" style="flex:1 1 200px;" oninput="renderProxyAssignBotsGrid()" placeholder="Tìm theo Bot ID hoặc Proxy đang dùng...">
+      <button type="button" class="small" onclick="quickSelectProxyBots('all')">Chọn tất cả</button>
+      <button type="button" class="small" onclick="quickSelectProxyBots('free')">Bot chưa có Proxy</button>
+      <button type="button" class="small" onclick="quickSelectProxyBots('none')">Bỏ chọn hết</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Đã tick chọn: <strong id="proxyAssignSelectedCount">0</strong> bot</div>
+    <div id="proxyAssignBotsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;max-height:320px;overflow-y:auto;padding:4px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" onclick="closeProxyAssignModal()">Hủy</button>
+      <button type="button" id="proxyAssignSaveBtn" class="primary" onclick="saveProxyBotAssignments()">Lưu gán Proxy</button>
+    </div>
+  </div>
+</div>
+
+<div id="proxyEditModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="proxyEditModalTitle">
+  <div class="modal-card" style="width:min(520px,95vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="proxyEditModalTitle" style="margin:0;">✏️ Chỉnh Sửa Proxy SOCKS5</h3>
+      <button type="button" class="small" onclick="closeEditVaultProxyModal()" aria-label="Đóng">✕</button>
+    </div>
+    <div class="form-row">
+      <label for="proxyEditQuickPaste">Dán nhanh chuỗi Proxy (tùy chọn)</label>
+      <div style="display:flex;gap:6px;">
+        <input id="proxyEditQuickPaste" autocomplete="off" placeholder="ip:port:user:pass hoặc socks5://user:pass@ip:port">
+        <button type="button" class="small" onclick="applyEditVaultProxyQuickPaste()">Điền nhanh</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+      <div class="form-row">
+        <label for="proxyEditHostInput">Host / IP</label>
+        <input id="proxyEditHostInput" autocomplete="off" placeholder="127.0.0.1">
+      </div>
+      <div class="form-row">
+        <label for="proxyEditPortInput">Port</label>
+        <input id="proxyEditPortInput" type="number" min="1" max="65535" placeholder="1080">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-row">
+        <label for="proxyEditUserInput">Username (tùy chọn)</label>
+        <input id="proxyEditUserInput" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <label for="proxyEditPassInput">Password (tùy chọn)</label>
+        <div style="display:flex;gap:6px;">
+          <input id="proxyEditPassInput" type="password" autocomplete="off">
+          <button type="button" class="small" onclick="togglePasswordVisibility('proxyEditPassInput', this)">Hiện</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="proxyEditNoteInput">Ghi chú</label>
+      <input id="proxyEditNoteInput" autocomplete="off">
+    </div>
+    <div id="proxyEditAssignedHint" class="note" style="margin-top:6px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" onclick="closeEditVaultProxyModal()">Hủy</button>
+      <button type="button" id="proxyEditSaveBtn" class="primary" onclick="saveEditVaultProxy()">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<div id="changelogModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
+  <div class="modal-card" style="width:min(540px,95vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="changelogModalTitle" style="margin:0;">📋 KBOT Local Edition v12.2</h3>
+      <button type="button" class="small" onclick="document.getElementById('changelogModal')?.classList.add('hidden')" aria-label="Đóng">✕</button>
+    </div>
+    <div style="font-size:13px;line-height:1.6;color:var(--text-secondary);">
+      <ul style="margin:0;padding-left:18px;">
+        <li><strong>Unlimited Local Bots:</strong> Tạo &amp; chạy không giới hạn số lượng bot trực tiếp trên PC, hỗ trợ nhập nhanh danh sách <code>user:pass[:ip:port[:u:p]]</code>.</li>
+        <li><strong>Khởi chạy 1 chạm:</strong> Mở thẳng Dashboard qua <code>Chay-KBOT-Local.bat</code> không cần đăng nhập, key hay cloud server.</li>
+        <li><strong>Kho Proxy SOCKS5 Local:</strong> Hỗ trợ proxy mạng công cộng lẫn localhost/LAN (<code>127.0.0.1</code>, 4G Box, Clash/v2rayN), chỉ định tuyến kết nối tới Minecraft.</li>
+        <li><strong>Full Core AFK:</strong> Auto-Totem, Auto-Eat, Anti-AFK, Spawn Commands, Auto Chat, Hẹn giờ bật/tắt, 36-slot Inventory, GUI <code>/menu</code>, Backup JSON &amp; Webhook Discord/Telegram.</li>
+        <li><strong>Lưu trữ cục bộ đơn giản:</strong> Lưu dạng file JSON thuần dễ đọc/chỉnh tay tại <code>data/state.json</code>, copy sang máy khác chạy ngay không cần key giải mã.</li>
+      </ul>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+      <button type="button" class="primary" onclick="document.getElementById('changelogModal')?.classList.add('hidden')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>

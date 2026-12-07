@@ -1,0 +1,112 @@
+    <div id="backupPage" class="hidden" style="padding:18px 20px;max-width:1280px;margin:0 auto;width:100%;box-sizing:border-box;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;font-weight:800;color:var(--text-primary);">💾 Sao Lưu &amp; Khôi Phục Dữ Liệu Cục Bộ</h2>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Dữ liệu được lưu dạng file JSON thuần trong thư mục <code>data/</code> trên máy bạn (lưu tối đa 15 bản snapshot gần nhất + xuất/nhập JSON sang máy khác).</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="small" onclick="navigateTo('dashboard')">← Quay lại Dashboard</button>
+          <button type="button" class="small" onclick="openLocalDataFolder()">📂 Mở thư mục Data</button>
+          <button type="button" class="small" onclick="triggerImportLocalBackup()">📥 Nhập JSON Backup</button>
+          <input id="importLocalBackupInput" type="file" accept=".json,application/json" style="display:none" onchange="handleImportLocalBackupFile(event)">
+          <button type="button" class="small" onclick="downloadLocalFullSnapshot()">📤 Tải File Backup JSON</button>
+          <button type="button" class="small primary" onclick="triggerCreateBackup()">＋ Tạo Snapshot Ngay</button>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <span id="backupTotalCount" style="font-size:12.5px;color:var(--text-muted);font-weight:600;">Đang tải...</span>
+          <span style="font-size:11.5px;color:var(--text-muted);">Gồm: danh sách bot, tài khoản MC, kho proxy, cài đặt &amp; lịch tự động</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="text-align:left;">Tên tệp Snapshot</th>
+                <th style="text-align:left;">Thời gian tạo</th>
+                <th style="text-align:left;">Dung lượng</th>
+                <th style="text-align:right;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="backupTableBody">
+              <tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted);">Đang tải danh sách bản sao lưu...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="proxyManagementPage" class="hidden" style="padding:18px 20px;max-width:1360px;margin:0 auto;width:100%;box-sizing:border-box;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;font-weight:800;color:var(--text-primary);">🌐 Kho Quản Lý Proxy SOCKS5 (Local)</h2>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Proxy gán vào chỉ dùng để kết nối tới máy chủ Minecraft. Hỗ trợ cả Proxy nội bộ (<code>127.0.0.1</code>, LAN, Clash, v2rayN, 4G Box).</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="small" onclick="navigateTo('dashboard')">← Quay lại Dashboard</button>
+          <button type="button" class="small" onclick="exportVaultProxiesTxt('colon')">📤 Xuất TXT (ip:port:user:pass)</button>
+          <button type="button" class="small" onclick="exportVaultProxiesTxt('uri')">📤 Xuất URI (socks5://)</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
+        <div class="kpi-card"><div class="kpi-label">Tổng Proxy trong kho</div><div id="proxyStatTotal" class="kpi-val">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Đang gán cho Bot</div><div id="proxyStatAssigned" class="kpi-val" style="color:var(--accent-text);">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Chưa sử dụng</div><div id="proxyStatUnassigned" class="kpi-val" style="color:var(--yellow);">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Test TCP OK</div><div id="proxyStatHealthy" class="kpi-val" style="color:var(--green);">0</div></div>
+      </div>
+
+      <div class="panel" style="padding:16px;margin-bottom:14px;">
+        <h3 style="margin:0 0 10px 0;font-size:14.5px;color:var(--text-primary);">➕ Nhập Proxy Hàng Loạt (Hỗ trợ nhiều định dạng &amp; tệp .txt/.csv/.json)</h3>
+        <textarea id="proxyImportTextarea" rows="4" oninput="updateProxyBatchPreview()" placeholder="Mỗi dòng 1 Proxy:&#10;1.2.3.4:1080:user:pass&#10;socks5://user:pass@127.0.0.1:7890&#10;user:pass@ip:port&#10;ip|port|user|pass"></textarea>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+          <input id="proxyImportNoteInput" style="flex:1 1 200px;" placeholder="Ghi chú chung (vd: Proxy VN 4G)...">
+          <input id="proxyFileUploadInput" type="file" accept=".txt,.csv,.json,.list" style="display:none" onchange="handleProxyFileSelect(event)">
+          <button type="button" class="small" onclick="document.getElementById('proxyFileUploadInput').click()">📂 Chọn file .TXT/.CSV</button>
+          <span id="proxyFileNameBadge" style="font-size:11.5px;color:var(--text-muted);">Chưa chọn tệp</span>
+          <span id="proxyParsedPreview" style="font-size:12px;font-weight:700;color:var(--accent-text);">0 dòng hợp lệ</span>
+          <button type="button" id="proxyImportSubmitBtn" class="small primary" onclick="submitImportProxiesToVault()">Lưu vào Kho Proxy</button>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="proxyFilterAll" class="tab-btn active" onclick="setProxyVaultFilter('all')">Tất cả</button>
+            <button type="button" id="proxyFilterAssigned" class="tab-btn" onclick="setProxyVaultFilter('assigned')">Đang gán Bot</button>
+            <button type="button" id="proxyFilterUnassigned" class="tab-btn" onclick="setProxyVaultFilter('unassigned')">Chưa gán</button>
+            <button type="button" id="proxyFilterError" class="tab-btn" onclick="setProxyVaultFilter('error')">Lỗi Test</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="proxyVaultSearchInput" style="width:220px;" oninput="renderProxyVaultTable()" placeholder="Tìm IP, port, user, Bot ID...">
+            <button type="button" id="proxyTestAllBtn" class="small" onclick="testAllVaultProxies()">Kiểm tra tất cả</button>
+            <button type="button" id="proxyBulkDeleteBtn" class="small danger" disabled onclick="bulkDeleteSelectedProxies()">Xóa đã chọn</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="width:36px;"><input id="proxySelectAllChk" type="checkbox" aria-label="Chọn tất cả proxy đang hiển thị" onchange="toggleSelectAllProxies(this.checked)"></th>
+                <th style="text-align:left;">Địa chỉ Proxy &amp; Auth</th>
+                <th style="text-align:left;">Ghi chú</th>
+                <th style="text-align:left;">Độ trễ TCP</th>
+                <th style="text-align:left;">Bot đang sử dụng (theo ID)</th>
+                <th style="text-align:right;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="proxyVaultTableBody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">Đang tải Kho Proxy...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <span>KBOT Local Edition v12.2 · Chạy 100% trên máy cá nhân · Không giới hạn số lượng Bot</span>
+      <span>Lưu dữ liệu JSON thuần tại <code>data/state.json</code> · Chạy trực tiếp trên PC</span>
+    </footer>
+  </main>
+</div>

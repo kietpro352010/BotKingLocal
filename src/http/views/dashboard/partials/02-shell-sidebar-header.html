@@ -1,0 +1,104 @@
+<div class="app-shell">
+  <div id="appSidebarBackdrop" class="app-sidebar-backdrop hidden" onclick="closeMobileSidebar()" aria-hidden="true"></div>
+  <aside id="appSidebar" class="app-sidebar" aria-label="Điều hướng KBOT Local">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-mark" aria-hidden="true">K</div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-title">KBOT Local <span style="font-size:10px;opacity:0.75;font-family:var(--font-mono);">v12.2</span></div>
+        <div class="sidebar-brand-sub">Unlimited Local Edition</div>
+      </div>
+      <button type="button" class="sidebar-collapse-btn" onclick="toggleSidebarCollapse()" title="Thu gọn thanh bên" aria-label="Thu gọn hoặc mở rộng thanh bên">⇄</button>
+    </div>
+
+    <div class="sidebar-nav-section">
+      <div class="sidebar-section-label">Điều hướng</div>
+      <button type="button" id="navPillHome" data-sidebar-page="dashboard" class="sidebar-nav-item active" onclick="navigateTo('dashboard'); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">⊞</span>
+        <span class="sidebar-nav-label">Tổng quan Bot</span>
+      </button>
+      <button type="button" id="navPillProxies" data-sidebar-page="proxies" class="sidebar-nav-item" onclick="navigateTo('proxies'); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">🌐</span>
+        <span class="sidebar-nav-label">Kho Proxy SOCKS5</span>
+      </button>
+      <button type="button" id="navPillBackup" data-sidebar-page="backup" class="sidebar-nav-item" onclick="navigateTo('backup'); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">💾</span>
+        <span class="sidebar-nav-label">Sao lưu &amp; Dữ liệu</span>
+      </button>
+    </div>
+
+    <div class="sidebar-nav-section">
+      <div class="sidebar-section-label">Thao tác nhanh</div>
+      <button type="button" class="sidebar-nav-item" onclick="openAddBotModal(); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">＋</span>
+        <span class="sidebar-nav-label">Thêm / Nhập Bot</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" onclick="openAdminModal(); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">👤</span>
+        <span class="sidebar-nav-label">Đổi hàng loạt Nick</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" onclick="openBatchSettingsModal(); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">⚙</span>
+        <span class="sidebar-nav-label">Đồng bộ Cài đặt</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" onclick="openWebhookModal(); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">🔔</span>
+        <span class="sidebar-nav-label">Webhook Thông báo</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" onclick="exportBotList(); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">📦</span>
+        <span class="sidebar-nav-label">Xuất Backup JSON</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" onclick="openLocalDataFolder(); closeMobileSidebar();">
+        <span class="sidebar-nav-icon" aria-hidden="true">📂</span>
+        <span class="sidebar-nav-label">Mở thư mục Data</span>
+      </button>
+    </div>
+
+    <div class="sidebar-nav-section" style="margin-top:auto;">
+      <div class="sidebar-section-label">Giao diện (4 Themes)</div>
+      <div class="sidebar-theme-grid" role="group" aria-label="Chọn giao diện">
+        <button type="button" class="sidebar-theme-btn" data-theme-choice="deep-galaxy" onclick="applyDashboardCosmicMode('deep-galaxy')" aria-pressed="true">🌌 Galaxy</button>
+        <button type="button" class="sidebar-theme-btn" data-theme-choice="ocean-abyss" onclick="applyDashboardCosmicMode('ocean-abyss')" aria-pressed="false">🌊 Ocean</button>
+        <button type="button" class="sidebar-theme-btn" data-theme-choice="violet-dusk" onclick="applyDashboardCosmicMode('violet-dusk')" aria-pressed="false">🔮 Violet</button>
+        <button type="button" class="sidebar-theme-btn" data-theme-choice="moonlight" onclick="applyDashboardCosmicMode('moonlight')" aria-pressed="false">☀️ Light</button>
+      </div>
+      <button type="button" id="bgEffectsToggleBtn" class="sidebar-nav-item" onclick="toggleDashboardBgEffects()" aria-pressed="false" style="margin-top:6px;">
+        <span class="sidebar-nav-icon" aria-hidden="true">✨</span>
+        <span class="sidebar-nav-label">Tắt hiệu ứng nền</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" onclick="document.getElementById('changelogModal')?.classList.remove('hidden'); closeMobileSidebar();" style="margin-top:2px;">
+        <span class="sidebar-nav-icon" aria-hidden="true">📋</span>
+        <span class="sidebar-nav-label">Thông tin phiên bản</span>
+      </button>
+    </div>
+  </aside>
+
+  <main id="mainShellRoot" class="app-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Mở menu điều hướng">☰</button>
+        <div class="brand-lockup">
+          <div class="brand-title">KBOT Local Dashboard</div>
+          <div class="brand-sub">Treo AFK Minecraft trên PC cá nhân • Không giới hạn số lượng Bot</div>
+        </div>
+        <span class="local-unlimited-badge" title="Phiên bản chạy trực tiếp trên máy cá nhân, không cần key hay đăng nhập">∞ LOCAL UNLIMITED</span>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="btnOpenCommandPalette" class="cmd-palette-trigger-btn" onclick="openCommandPalette()" title="Mở bảng lệnh nhanh (Ctrl+K hoặc phím /)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cmd-palette-trigger-label">Tìm nhanh</span>
+          <span class="cmd-palette-kbd">Ctrl K</span>
+        </button>
+
+        <div id="homeSyncStatusPill" class="live-sync-pill" title="Trạng thái đồng bộ dữ liệu cục bộ">
+          <span id="homeSyncStatusDot" class="pulse-status-dot yellow" aria-hidden="true"></span>
+          <span id="homeSyncStatusText">Đang kết nối...</span>
+        </div>
+
+        <span id="headerHostRamBadge" class="chip-pill" title="Tổng RAM tiến trình KBOT Local hiện tại" style="font-family:var(--font-mono);font-size:11.5px;">RAM: --</span>
+
+        <button type="button" id="cosmicModeToggleBtn" class="small" onclick="cycleDashboardCosmicMode()" title="Đổi giao diện">Deep Galaxy</button>
+        <button type="button" class="small primary" onclick="openAddBotModal()">＋ Thêm Bot</button>
+      </div>
+    </header>

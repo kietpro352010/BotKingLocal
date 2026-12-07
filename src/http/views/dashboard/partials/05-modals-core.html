@@ -1,0 +1,208 @@
+<div id="addBotModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addBotModalTitle">
+  <div class="modal-card" style="width:min(580px,96vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="addBotModalTitle" style="margin:0;">＋ Tạo / Nhập Bot Mới (Không Giới Hạn)</h3>
+      <button type="button" class="small" onclick="closeAddBotModal()" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="note" style="margin-bottom:12px;font-size:12px;">
+      Bạn có thể tạo hàng loạt bot trống <strong>hoặc</strong> dán danh sách tài khoản theo từng dòng (nhiều định dạng: <code>ten_nick:mat_khau</code> hoặc <code>ten_nick:mat_khau:ip_proxy:port:user:pass</code>).
+    </div>
+
+    <div class="form-row">
+      <label for="addBotAccountsTextarea">Danh sách tài khoản Minecraft (tùy chọn — bỏ trống nếu tạo bot trắng)</label>
+      <textarea id="addBotAccountsTextarea" rows="4" oninput="updateAddBotCounters()" placeholder="Ví dụ mỗi dòng 1 bot:&#10;Steve01:matkhau123&#10;Alex02|matkhau123&#10;ProMiner:pass123:127.0.0.1:7890&#10;VipAfk:pass123:1.2.3.4:1080:proxyUser:proxyPass"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="addBotAccountsFileInput" type="file" accept=".txt,.csv" style="display:none" onchange="handleAddBotAccountsFile(event)">
+          <button type="button" class="small" onclick="document.getElementById('addBotAccountsFileInput').click()">📂 Nạp file .TXT</button>
+          <button type="button" class="small" onclick="document.getElementById('addBotAccountsTextarea').value=''; updateAddBotCounters();">Xóa ô nhập</button>
+        </div>
+        <span id="addBotAccountsCounter" style="font-size:12px;color:var(--accent-text);font-weight:700;">Chưa nhập dòng nào (tạo theo số lượng)</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+      <div class="form-row">
+        <label for="addBotCount">Hoặc số lượng Bot muốn tạo thêm</label>
+        <input id="addBotCount" type="number" min="1" max="500" value="1" oninput="updateAddBotCounters()">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
+          <button type="button" class="small" onclick="setAddBotQuickCount(1)">+1</button>
+          <button type="button" class="small" onclick="setAddBotQuickCount(5)">+5</button>
+          <button type="button" class="small" onclick="setAddBotQuickCount(10)">+10</button>
+          <button type="button" class="small" onclick="setAddBotQuickCount(25)">+25</button>
+          <button type="button" class="small" onclick="setAddBotQuickCount(50)">+50</button>
+          <button type="button" class="small" onclick="setAddBotQuickCount(100)">+100</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="addBotServerHost">Server Minecraft đích</label>
+        <input id="addBotServerHost" autocomplete="off" value="kingmc.vn" placeholder="kingmc.vn hoặc ip:port">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+      <div class="form-row">
+        <label for="addBotLabelPrefix">Tiền tố tên thẻ (tùy chọn)</label>
+        <input id="addBotLabelPrefix" autocomplete="off" placeholder="Để trống → Bot 1, Bot 2...">
+      </div>
+      <div class="form-row">
+        <label for="addBotTags">Gắn Tag phân loại (cách nhau dấu phẩy)</label>
+        <input id="addBotTags" autocomplete="off" placeholder="skyblock, farm, vip">
+      </div>
+    </div>
+
+    <label class="check-row" style="margin-top:10px;">
+      <input id="addBotAutoStart" type="checkbox" checked>
+      <span>⚡ Tự động kết nối vào Server ngay sau khi tạo (với các bot đã nhập nick)</span>
+    </label>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" onclick="closeAddBotModal()">Hủy</button>
+      <button type="button" id="addBotSubmitBtn" class="primary" onclick="addBotFromWeb()">Tạo Bot Ngay</button>
+    </div>
+  </div>
+</div>
+
+<div id="editBotModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editBotModalTitle">
+  <div class="modal-card" style="width:min(460px,95vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="editBotModalTitle" style="margin:0;">✏️ Sửa Thông Tin Bot</h3>
+      <button type="button" class="small" onclick="closeEditBotModal()" aria-label="Đóng">✕</button>
+    </div>
+    <input id="editBotId" type="hidden">
+    <div class="form-row">
+      <label for="editBotLabel">Tên hiển thị (Alias)</label>
+      <input id="editBotLabel" autocomplete="off" placeholder="Bot 01">
+    </div>
+    <div class="form-row">
+      <label for="editBotTags">Tag phân loại (cách nhau bởi dấu phẩy)</label>
+      <input id="editBotTags" autocomplete="off" placeholder="farm, skyblock, main">
+    </div>
+    <div class="form-row">
+      <label for="editBotServerHost">Server Minecraft (mặc định kingmc.vn)</label>
+      <input id="editBotServerHost" autocomplete="off" placeholder="kingmc.vn hoặc ip:port">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" onclick="closeEditBotModal()">Hủy</button>
+      <button type="button" class="primary" onclick="saveEditBotModal()">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+  <div class="modal-card" style="width:min(760px,96vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="adminModalTitle" style="margin:0;">👤 Sửa Nhanh Tài Khoản Minecraft Nhiều Bot</h3>
+      <button type="button" class="small" onclick="closeAdminModal()" aria-label="Đóng">✕</button>
+    </div>
+    <div class="note" style="margin-bottom:10px;font-size:12px;">Điền nhanh tên nhân vật &amp; mật khẩu ingame (/login) cho từng Bot rồi nhấn <strong>Lưu tất cả</strong>.</div>
+    <div id="adminBotInputs" style="max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" onclick="closeAdminModal()">Đóng</button>
+      <button type="button" id="saveAllCredsBtn" class="primary" onclick="saveAllCredentialsFromModal()">💾 Lưu Tất Cả</button>
+    </div>
+  </div>
+</div>
+
+<div id="batchSettingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="batchSettingsModalTitle">
+  <div class="modal-card" style="width:min(640px,96vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="batchSettingsModalTitle" style="margin:0;">⚙ Đồng Bộ Cài Đặt Hàng Loạt</h3>
+      <button type="button" class="small" onclick="closeBatchSettingsModal()" aria-label="Đóng">✕</button>
+    </div>
+    <div class="form-row">
+      <label for="batchTargetTag">Nhóm Bot áp dụng</label>
+      <select id="batchTargetTag"></select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;">
+      <label class="check-row"><input id="batchEcoMode" type="checkbox" checked><span>Eco Mode (Tiết kiệm RAM/CPU)</span></label>
+      <label class="check-row"><input id="batchAutoTotem" type="checkbox" checked><span>Auto-Totem</span></label>
+      <label class="check-row"><input id="batchAntiHungry" type="checkbox" checked><span>Auto-Eat</span></label>
+      <label class="check-row"><input id="batchAutoReconnect" type="checkbox" checked><span>Auto-Reconnect</span></label>
+      <label class="check-row"><input id="batchAntiAfkKick" type="checkbox" checked><span>Anti-AFK</span></label>
+      <label class="check-row"><input id="batchMaintenancePause" type="checkbox" checked><span>Nghỉ bảo trì 04:30–05:30</span></label>
+    </div>
+    <div class="form-row">
+      <label class="check-row" style="margin-bottom:6px;"><input id="batchSyncServerEnabled" type="checkbox" onchange="document.getElementById('batchServerHostGroup').style.display=this.checked?'block':'none'"><span>Đồng bộ Server Minecraft đích</span></label>
+      <div id="batchServerHostGroup" style="display:none;"><input id="batchServerHost" value="kingmc.vn" placeholder="kingmc.vn hoặc ip:port"></div>
+    </div>
+    <div class="form-row">
+      <label class="check-row" style="margin-bottom:6px;"><input id="batchSyncJoinSlotEnabled" type="checkbox" onchange="document.getElementById('batchJoinSlotGroup').style.display=this.checked?'block':'none'"><span>Đồng bộ Ô Menu vào Cụm (Join Slot 0–53)</span></label>
+      <div id="batchJoinSlotGroup" style="display:none;"><input id="batchJoinSlot" type="number" min="0" max="53" value="24" placeholder="24"></div>
+    </div>
+    <div class="form-row">
+      <label class="check-row" style="margin-bottom:6px;"><input id="batchSyncSpawnCommandsEnabled" type="checkbox" onchange="document.getElementById('batchSpawnCmdsGroup').style.display=this.checked?'block':'none'"><span>Đồng bộ Spawn Commands</span></label>
+      <div id="batchSpawnCmdsGroup" style="display:none;"><textarea id="batchSpawnCommands" rows="3" placeholder="/is warp farm&#10;/fly"></textarea></div>
+    </div>
+    <div class="form-row">
+      <label class="check-row" style="margin-bottom:6px;"><input id="batchSyncScheduleEnabled" type="checkbox" onchange="document.getElementById('batchScheduleGroup').style.display=this.checked?'block':'none'"><span>Đồng bộ Hẹn giờ bật/tắt Bot</span></label>
+      <div id="batchScheduleGroup" style="display:none;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-soft);">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <label class="check-row" style="margin:0;"><input id="batchScheduleActive" type="checkbox" checked><span>Kích hoạt lịch</span></label>
+          <select id="batchScheduleMode" onchange="handleBatchScheduleModeChange()" style="width:auto;">
+            <option value="fixed">Giờ cố định hằng ngày</option>
+            <option value="cycle">Chu kỳ (phút)</option>
+          </select>
+        </div>
+        <div id="batchScheduleFixedFields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><label for="batchFixedStopTime" style="font-size:11.5px;">Giờ tắt bot</label><input id="batchFixedStopTime" type="time" value="04:30"></div>
+          <div><label for="batchFixedStartTime" style="font-size:11.5px;">Giờ bật bot</label><input id="batchFixedStartTime" type="time" value="05:30"></div>
+        </div>
+        <div id="batchScheduleCycleFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><label for="batchCycleStopMinutes" style="font-size:11.5px;">Tắt sau (phút)</label><input id="batchCycleStopMinutes" type="number" min="1" max="43200" value="120"></div>
+          <div><label for="batchCycleStartMinutes" style="font-size:11.5px;">Bật lại sau (phút)</label><input id="batchCycleStartMinutes" type="number" min="1" max="43200" value="300"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" onclick="closeBatchSettingsModal()">Hủy</button>
+      <button type="button" class="primary" onclick="submitBatchSettings()">💾 Áp Dụng Hàng Loạt</button>
+    </div>
+  </div>
+</div>
+
+<div id="webhookModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="webhookModalTitle">
+  <div class="modal-card" style="width:min(560px,96vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="webhookModalTitle" style="margin:0;">🔔 Cảnh Báo Webhook (Discord / Telegram)</h3>
+      <button type="button" class="small" onclick="closeWebhookModal()" aria-label="Đóng">✕</button>
+    </div>
+    <label class="check-row" style="margin-bottom:10px;"><input id="webhookEnabled" type="checkbox"><span>Bật gửi thông báo khi bot sự cố</span></label>
+    <div class="form-row">
+      <label for="webhookDiscordUrl">Discord Webhook URL (tùy chọn)</label>
+      <input id="webhookDiscordUrl" autocomplete="off" placeholder="https://discord.com/api/webhooks/...">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-row">
+        <label for="webhookTelegramToken">Telegram Bot Token (tùy chọn)</label>
+        <div style="display:flex;gap:6px;">
+          <input id="webhookTelegramToken" type="password" autocomplete="off" placeholder="123456:ABC...">
+          <button type="button" class="small" onclick="togglePasswordVisibility('webhookTelegramToken', this)">Hiện</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="webhookTelegramChatId">Telegram Chat ID</label>
+        <input id="webhookTelegramChatId" autocomplete="off" placeholder="-100123456789">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;">
+      <label class="check-row"><input id="webhookNotifyOffline" type="checkbox" checked><span>Bot Offline quá lâu</span></label>
+      <label class="check-row"><input id="webhookNotifyRecover" type="checkbox" checked><span>Bot Online trở lại</span></label>
+      <label class="check-row"><input id="webhookNotifyLowTotem" type="checkbox" checked><span>Sắp hết Totem</span></label>
+      <label class="check-row"><input id="webhookNotifyLowHealth" type="checkbox" checked><span>Máu thấp nguy hiểm</span></label>
+      <label class="check-row"><input id="webhookNotifyDeath" type="checkbox" checked><span>Bot bị chết</span></label>
+    </div>
+    <div class="form-row">
+      <label for="webhookOfflineThreshold">Cảnh báo Offline sau (phút)</label>
+      <input id="webhookOfflineThreshold" type="number" min="1" max="120" value="5">
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;">
+      <button type="button" class="small" onclick="testWebhookSettings()">📨 Gửi Thử Webhook</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" onclick="closeWebhookModal()">Hủy</button>
+        <button type="button" class="primary" onclick="saveWebhookSettings()">💾 Lưu Webhook</button>
+      </div>
+    </div>
+  </div>
+</div>

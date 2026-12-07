@@ -1,0 +1,25 @@
+{
+  "name": "kbot-kingmc-local",
+  "version": "12.2.0-local",
+  "private": true,
+  "description": "KBOT KingMC Local Edition - Standalone unlimited multi-bot AFK manager and worker for PC.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kietpro352010/BotKingLocal.git"
+  },
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --expose-gc --max-old-space-size=4096 src/index.js",
+    "postinstall": "node scripts/postinstall.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0 <25.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "mineflayer": "^4.37.1",
+    "socks": "^2.8.3"
+  }
+}
